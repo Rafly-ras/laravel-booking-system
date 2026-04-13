@@ -25,6 +25,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/bookings', [BookingController::class, 'getEvents'])->name('api.bookings');
     Route::get('/bookings/create/{resource}', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
+    
+    // Notification Routes
+    Route::post('/notifications/mark-as-read', function () {
+        auth()->user()->unreadNotifications->markAsRead();
+        return back();
+    })->name('notifications.mark-as-read');
 });
 
 // Admin Routes

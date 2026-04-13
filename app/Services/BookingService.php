@@ -3,8 +3,12 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\User;
+use App\Notifications\BookingCreatedNotification;
+use App\Notifications\BookingStatusUpdatedNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 
 class BookingService
 {
@@ -25,7 +29,7 @@ class BookingService
     }
 
     /**
-     * Create a booking with conflict detection.
+     * Create a booking with conflict detection and notify admins.
      */
     public function createBooking(array $data)
     {
@@ -33,13 +37,32 @@ class BookingService
             throw new \Exception('Resource is already booked for the selected time slot.');
         }
 
-        return Booking::create([
+        $booking = Booking::create([
             'user_id' => Auth::id(),
             'resource_id' => $data['resource_id'],
             'start_time' => $data['start_time'],
             'end_time' => $data['end_time'],
             'status' => 'pending',
         ]);
+
+        // Notify Admins
+        $admins = User::where('is_admin', true)->get();
+        Notification::send($admins, new BookingCreatedNotification($booking));
+
+        return $booking;
+    }
+
+    /**
+     * Update booking status and notify the user.
+     */
+    public function updateStatus(Booking $booking, string $status)
+    {
+        $booking->update(['status' => $status]);
+
+        // Notify the user who made the booking
+        $booking->user->notify(new BookingStatusUpdatedNotification($booking));
+
+        return $booking;
     }
 
     /**

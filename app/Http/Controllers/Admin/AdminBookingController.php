@@ -4,10 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Services\BookingService;
 use Illuminate\Http\Request;
 
 class AdminBookingController extends Controller
 {
+    protected $bookingService;
+
+    public function __construct(BookingService $bookingService)
+    {
+        $this->bookingService = $bookingService;
+    }
+
     public function index()
     {
         $bookings = Booking::with(['user', 'resource'])->latest()->get();
@@ -16,13 +24,13 @@ class AdminBookingController extends Controller
 
     public function approve(Booking $booking)
     {
-        $booking->update(['status' => 'approved']);
+        $this->bookingService->updateStatus($booking, 'approved');
         return back()->with('success', 'Booking approved.');
     }
 
     public function reject(Booking $booking)
     {
-        $booking->update(['status' => 'rejected']);
+        $this->bookingService->updateStatus($booking, 'rejected');
         return back()->with('success', 'Booking rejected.');
     }
 }

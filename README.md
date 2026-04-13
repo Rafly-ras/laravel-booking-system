@@ -1,37 +1,39 @@
 # Modern Booking System (Laravel)
 
-A clean, scalable, and modern booking system built with Laravel 11, designed to handle resource reservations (rooms, courts, services) with strict conflict detection.
+A clean, scalable, and premium booking system built with Laravel 11, designed to handle resource reservations (rooms, courts, services) with strict conflict detection, automated tasks, and real-time user feedback.
 
-## 🚀 Features
+## 🚀 Key Features
 
-### 1. Authentication & Roles
-- **Laravel Breeze Integration**: Secure login, registration, and profile management.
-- **Role-Based Access (Admin & User)**: 
-    - **Admin**: Full control over resources, bookings, and users.
-    - **User**: Can browse resources and make booking requests.
-- **User Management**: Admins can promote/demote users to Admin status directly from the dashboard.
+### 1. Advanced Booking Logic
+- **Strict Conflict Detection**: Implements a dedicated Service Layer (`BookingService`) to prevent overlapping schedules across resources.
+- **Auto-Cancellation System**: Automatically cancels `pending` bookings older than 15 minutes using the Laravel Scheduler to ensure resource availability.
+- **Flexible Status Workflow**: Supports `pending`, `approved`, `rejected`, and `cancelled` statuses.
 
-### 2. Resource Management
-- **Full CRUD**: Admins can manage resources (Name, Type, Description).
-- **Flexible Types**: Supports various types like Rooms, Courts, or Services.
+### 2. Premium Visualization & UI
+- **Interactive Calendar**: FullCalendar v6 integration providing Monthly, Weekly, and Daily views of all approved and pending bookings.
+- **Notification System**: 
+    - Real-time database notifications for users and admins.
+    - Premium notification bell with color-coded status indicators (Blue: New, Green: Approved, Red: Rejected).
+- **Modern UI Redesign**: Custom-built, split-pane Login and Registration pages for a professional "SaaS-ready" look.
+- **Responsive Navigation**: Full sidebar and notification dropdown optimization for mobile and desktop.
 
-### 3. Booking System
-- **Date & Time Selection**: Native `datetime-local` integration for precise scheduling.
-- **Strict Conflict Detection**: Implements a clean Service Layer (`BookingService`) to prevent overlapping schedules. A booking is blocked if the requested time range overlaps with an existing `approved` or `pending` booking.
-- **Approval Workflow**:
-    - **Pending**: Initial status for all new bookings.
-    - **Approved/Rejected**: Admins can review and take action on requests.
+### 3. Authentication & Roles (RBAC)
+- **Laravel Breeze Foundation**: Secure login, registration, and profile management.
+- **Granular Admin Control**: 
+    - Full Resource CRUD.
+    - Direct User Role Management from the dashboard.
+    - Global booking oversight (Approve/Reject).
 
-### 4. Modern UI
-- **Tailwind CSS**: Clean, responsive, and professional interface.
-- **Role-Based Dashboard**: Different quick-action widgets for Admins and regular Users.
-- **Status Badges**: Visual indicators for booking statuses and user roles.
+### 4. Enterprise Security
+- **Environment-Based Seeding**: Uses `.env` variables (`ADMIN_SEED_PASSWORD`) for secure database initialization.
+- **Git History Sanitization**: Follows best practices to ensure no sensitive credentials remain in the repository history.
 
 ## 🛠️ Tech Stack
 - **Framework**: Laravel 11
-- **Frontend**: Blade + Tailwind CSS + Alpine.js
-- **Database**: MySQL / MariaDB
-- **Architecture**: Service Layer Pattern for business logic.
+- **UI Architecture**: Tailwind CSS + Alpine.js
+- **Calendar Engine**: FullCalendar v6
+- **Automation**: Laravel Command & Scheduler
+- **Architecture**: Service Layer Pattern (Thin Controllers, Fat Services)
 
 ## 📦 Installation
 
@@ -52,15 +54,21 @@ A clean, scalable, and modern booking system built with Laravel 11, designed to 
    cp .env.example .env
    php artisan key:generate
    ```
+   *Note: Set your `ADMIN_SEED_PASSWORD` in `.env` for the admin account.*
 
 4. **Database & Seeding**:
    ```bash
    php artisan migrate --seed
    ```
-   *The seeder creates an admin account: `admin@example.com` / `password`.*
+
+5. **Start Automation (Critical)**:
+   To enable the automatic booking expiration system, ensure the Laravel scheduler is running in the background:
+   ```bash
+   php artisan schedule:work
+   ```
 
 ## 🧠 Clean Architecture
-The project follows a "Service Layer" pattern to keep controllers thin and logic reusable. The core conflict detection logic resides in `app/Services/BookingService.php`, ensuring stay-dry and testable code.
+The project adheres to "Thin Controller" principles. Business logic, such as conflict detection and expiration routines, is centralized in `app/Services/BookingService.php`, making the system highly testable and extensible.
 
 ---
-Built with ❤️ using Laravel.
+Built with ❤️ and Modern Laravel Best Practices.
